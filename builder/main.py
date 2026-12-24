@@ -12,8 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import os
+import subprocess
 import sys
-from os.path import join
+from os.path import isfile, join
 
 from SCons.Script import ARGUMENTS, AlwaysBuild, Default, DefaultEnvironment
 
@@ -187,6 +189,57 @@ elif upload_protocol == "ch55x":
         ),
         env.VerboseAction("$UPLOADCMD", "Uploading ${PROGNAME}.bin"),
     ]
+
+elif upload_protocol == "cms-writer":
+    def cms_action(mode):
+        def run_writer(source, target, env):
+            if sys.platform != "win32":
+                sys.stderr.write("CMS Writer requires Windows.\n")
+                return 1
+            if board_config.get("build.mcu").lower() != "cms8s006dc32fp":
+                sys.stderr.write("CMS Writer supports CMS8S006DC32FP only.\n")
+                return 1
+
+            image = source[0].get_abspath()
+            if mode == "verify":
+                args = ["verify", image]
+            else:
+                slot = env.GetProjectOption("custom_cms_slot", "").strip()
+                if slot not in map(str, range(50)):
+                    sys.stderr.write("Set custom_cms_slot to 0 through 49.\n")
+                    return 1
+                flags = (["--dry-run"] if mode == "check" else
+                         env.GetProjectOption("upload_flags", []) or [])
+                if flags not in ([], ["--dry-run"], ["--replace"]):
+                    sys.stderr.write("Use only --dry-run or --replace for upload_flags.\n")
+                    return 1
+                args = ["upload", slot, image] + flags
+
+            root = platform.get_package_dir("tool-cms-writer")
+            if not root:
+                sys.stderr.write("Missing tool-cms-writer package.\n")
+                return 1
+            exe = join(root, "vendor", "cms.exe")
+            if not isfile(exe):
+                # PlatformIO can inherit PowerShell Core's incompatible module path.
+                setup_env = {k: v for k, v in os.environ.items()
+                             if k.upper() != "PSMODULEPATH"}
+                result = subprocess.call(
+                    ["powershell.exe", "-NoProfile", "-File", join(root, "setup.ps1")], env=setup_env
+                )
+                if result:
+                    return result
+            result = subprocess.call([exe] + args)
+            if not result and mode == "upload" and "--dry-run" not in args:
+                print("Slot staged. Check the V8 ROM CRC and press red to program.")
+            return result
+
+        return env.VerboseAction(run_writer, "CMS Writer %s $SOURCE" % mode)
+
+    upload_actions = [cms_action("upload")]
+    AlwaysBuild(env.Alias("cms-check", target_firm, cms_action("check")))
+    AlwaysBuild(env.Alias("cms-verify", target_firm, cms_action("verify")))
+
 
 # custom upload tool
 elif upload_protocol == "custom":

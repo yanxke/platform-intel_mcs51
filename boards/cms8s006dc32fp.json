@@ -1,0 +1,22 @@
+{
+  "build": {
+    "core": "naked",
+    "cpu": "mcs51",
+    "mcu": "CMS8S006DC32FP",
+    "f_cpu": "16000000L",
+    "size_code": 32768,
+    "size_iram": 256,
+    "size_xram": 2048,
+    "size_heap": 0
+  },
+  "frameworks": [],
+  "name": "Cmsemicon CMS8S006DC32FP",
+  "upload": {
+    "maximum_size": 32768,
+    "maximum_ram_size": 2304,
+    "protocol": "cms-writer",
+    "protocols": ["cms-writer", "custom"]
+  },
+  "url": "https://www.mcu.com.cn/en/Products/342",
+  "vendor": "Cmsemicon"
+}

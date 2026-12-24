@@ -25,6 +25,11 @@
       "owner": "platformio",
       "version": ">=1.40100.0,<1.40401.0"
     },
+    "tool-cms-writer": {
+      "type": "uploader",
+      "optional": true,
+      "version": "https://github.com/yanxke/cms-writer-cli.git#7afe225c8d3ec33b3ed5031dd2ef699fb73cd4fc"
+    },
     "tool-stcgal": {
       "type": "uploader",
       "optional": true,
