@@ -28,7 +28,8 @@
     "tool-cms-writer": {
       "type": "uploader",
       "optional": true,
-      "version": "https://github.com/yanxke/cms-writer-cli/releases/download/v1.1.0/tool-cms-writer-1.1.0.tar.gz"
+      "owner": "yanxke",
+      "version": "1.1.0"
     },
     "tool-stcgal": {
       "type": "uploader",
