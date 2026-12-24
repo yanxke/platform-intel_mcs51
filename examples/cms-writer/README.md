@@ -4,7 +4,7 @@ Run `pio run` for a bare-metal SDCC build. On Windows, `pio run -t cms-check`
 prepares the ROM and prints its CRC without accessing USB. On first use,
 PlatformIO downloads the [standalone uploader](https://github.com/yanxke/cms-writer-cli)
 and its USB patch. Setup checks for .NET Framework 4.8, downloads and verifies
-CMS Writer Pro V1.02.24 from Cmsemicon, patches a local copy and builds the CLI.
+CMS Writer Pro V1.02.24 from Cmsemicon, patches a local copy and installs the precompiled CLI.
 If prompted, install the framework and retry.
 
 The example uses `upload_flags = --dry-run` so `pio run -t upload` is offline too.
