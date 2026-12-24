@@ -1,0 +1,26 @@
+name: Sync upstream
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency: sync-upstream
+
+jobs:
+  sync:
+    if: github.repository == 'yanxke/platform-intel_mcs51'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fast-forward develop and merge without force pushes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          upstream=$(gh api repos/platformio/platform-intel_mcs51/commits/develop --jq .sha)
+          gh api -X PATCH "$repo/git/refs/heads/develop" -f sha="$upstream" -F force=false --silent
+          gh api "$repo/merges" -f base=cms-writer -f head="$upstream" --silent
+          gh api "$repo/merges" -f base=sync -f head=cms-writer --silent
+          echo "Synced through $upstream" >> "$GITHUB_STEP_SUMMARY"
